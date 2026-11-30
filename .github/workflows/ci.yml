@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Continuous Integration: dependencies, static checks, tests and coverage (>= 80% lines)
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check OpenAPI spec
+        run: npm run check:spec
+
+      - name: Check code
+        run: npm run check:code
+
+      - name: Run tests with coverage
+        run: npm run coverage

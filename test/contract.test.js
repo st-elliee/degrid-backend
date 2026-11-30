@@ -1,8 +1,7 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import test from 'ava';
 import { routeDefinitions } from '../routes/index.js';
 import { spec } from '../config/openapi.js';
-import { fixture, assertResponse, assertNoSecrets } from './helpers.js';
+import { fixture, send, assertResponse, assertNoSecrets } from './helpers.js';
 
 const bodies = {
   createGame: { players: [{ playerId: 9 }, { playerId: 10 }, { playerId: 11 }, { playerId: 12 }] },
@@ -34,19 +33,19 @@ for (const [method, path, action] of routeDefinitions) {
     const resolved = path.replace('{gameId}', gameId).replace('{playerId}', '1').replace('{cellId}', '18').replace('{challengeId}', '1') + (action === 'getChallenge' ? '?playerId=1' : '');
     const status = ['createGame', 'initializeProfile'].includes(action) ? 201 : 200;
     const response = await f.request(method, resolved, body, status);
-    assertResponse(method, path, status, response);
-    assertNoSecrets(response);
+    assertResponse(t,method, path, status, response);
+    assertNoSecrets(t,response);
   });
 }
 
 /** Verify supplied docs have a matching, unique, complete route inventory. */
-test('26 operations exactly match the supplied OpenAPI', function inventory() {
+test('26 operations exactly match the supplied OpenAPI', function inventory(t) {
   const expected = [];
   for (const [path, operations] of Object.entries(spec.paths)) for (const method of Object.keys(operations)) expected.push(`${method} ${path}`);
   const actual = [];
   for (const [method, path] of routeDefinitions) actual.push(`${method} ${path}`);
-  assert.equal(actual.length, 26); assert.equal(new Set(actual).size, 26);
-  assert.deepEqual(actual.sort(), expected.sort());
+  t.is(actual.length, 26); t.is(new Set(actual).size, 26);
+  t.deepEqual(actual.sort(), expected.sort());
 });
 
 /** Check schema-based validation on every operation with a required body. */
@@ -62,11 +61,11 @@ test('all required request bodies reject missing fields', async function missing
 /** Confirm Swagger assets, wildcard CORS and preflights are served without credentials. */
 test('Swagger UI and browser CORS work', async function browserIntegration(t) {
   const f = await fixture(t);
-  const docs = await fetch(f.base + '/api-docs/');
-  assert.equal(docs.status, 200); assert.match(await docs.text(), /swagger-ui/);
-  const asset = await fetch(f.base + '/api-docs/swagger-ui-bundle.js'); assert.equal(asset.status, 200);
-  const preflight = await fetch(f.base + '/games', {method:'OPTIONS',headers:{Origin:'http://localhost:5173','Access-Control-Request-Method':'POST'}});
-  assert.equal(preflight.status, 204); assert.equal(preflight.headers.get('access-control-allow-origin'), '*');
-  const response = await fetch(f.base + '/games', {headers:{Origin:'http://localhost:5173'}});
-  assert.equal(response.headers.get('access-control-allow-origin'), '*');
+  const docs = await send(f.base + '/api-docs/');
+  t.is(docs.statusCode, 200); t.regex(docs.body, /swagger-ui/);
+  const asset = await send(f.base + '/api-docs/swagger-ui-bundle.js'); t.is(asset.statusCode, 200);
+  const preflight = await send(f.base + '/games', {method:'OPTIONS',headers:{Origin:'http://localhost:5173','Access-Control-Request-Method':'POST'}});
+  t.is(preflight.statusCode, 204); t.is(preflight.headers['access-control-allow-origin'], '*');
+  const response = await send(f.base + '/games', {headers:{Origin:'http://localhost:5173'}});
+  t.is(response.headers['access-control-allow-origin'], '*');
 });

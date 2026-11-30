@@ -1,0 +1,7 @@
+{
+  "all": true,
+  "src": ["."],
+  "include": ["app.js", "server.js", "config/**", "controllers/**", "middleware/**", "models/**", "routes/**", "services/**", "utils/**"],
+  "reporter": ["text", "lcov"],
+  "reports-dir": "coverage"
+}

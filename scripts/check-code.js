@@ -11,7 +11,7 @@ let functionCount = 0;
 /** Walk only project JavaScript, excluding dependencies and supplied source documents. */
 function checkDirectory(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (['node_modules', 'docs', '.git'].includes(entry.name)) continue;
+    if (['node_modules', 'docs', '.git', 'coverage'].includes(entry.name)) continue;
     const path = join(directory, entry.name);
     if (entry.isDirectory()) checkDirectory(path);
     else if (entry.name.endsWith('.js')) {
