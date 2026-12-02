@@ -10,10 +10,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test": "ava",
     "check:spec": "node scripts/check-spec.js",
     "check:code": "node scripts/check-code.js",
-    "demo": "node scripts/demo.js"
+    "demo": "node scripts/demo.js",
+    "coverage": "c8 --check-coverage --lines 80 ava"
   },
   "dependencies": {
     "cors": "2.8.6",
@@ -25,6 +26,15 @@
   "devDependencies": {
     "@apidevtools/swagger-parser": "13.1.0",
     "acorn": "8.19.0",
-    "ajv": "8.20.0"
+    "ajv": "8.20.0",
+    "ava": "5.3.1",
+    "c8": "8.0.1",
+    "got": "11.8.3"
+  },
+  "ava": {
+    "files": [
+      "test/**/*.test.js"
+    ],
+    "timeout": "60s"
   }
 }
