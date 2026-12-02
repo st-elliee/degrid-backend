@@ -15,27 +15,54 @@ async function freePort() {
   return port;
 }
 
+/** Wait until the server prints that it is listening; false if it exits or times out first. */
+async function waitListening(child, getOutput) {
+  let exited = false;
+  child.once('exit', /** Remember that the process ended. */ function onExit() { exited = true; });
+  for (let i = 0; i < 100 && !exited; i++) {
+    if (getOutput().includes('listening')) return true;
+    await new Promise(function wait(r) { setTimeout(r, 50); });
+  }
+  return false;
+}
+
+/**
+ * Start the real server process on a free port. The port is released before the server binds it,
+ * so another process may take it in between; in that case the server does not start and we retry with a new port.
+ */
+async function startServer(t) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const port = await freePort();
+    const child = spawn(process.execPath, ['server.js'], {
+      env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LOG_REQUESTS: 'true' },
+    });
+    let output = '';
+    /** Collect what the server prints, to detect when it is listening. */
+    function collect(chunk) { output += chunk; }
+    child.stdout.on('data', collect);
+    t.teardown(/** Make sure no server process is left running. */ function stop() { child.kill('SIGKILL'); });
+    if (await waitListening(child, /** Current server output. */ function getOutput() { return output; })) {
+      return { port, child, getOutput: /** Current server output. */ function getOutput() { return output; } };
+    }
+    child.kill('SIGKILL');
+  }
+  throw new Error('server.js did not start on any free port');
+}
+
 /** Start the real server process, answer a request with request logging on, and stop it cleanly. */
 test('server.js starts on PORT and HOST, serves the API and stops on SIGTERM', async function realServer(t) {
-  const port = await freePort();
-  const child = spawn(process.execPath, ['server.js'], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LOG_REQUESTS: 'true' },
-  });
-  let output = '';
-  /** Collect what the server prints, to detect when it is listening. */
-  function collect(chunk) { output += chunk; }
-  child.stdout.on('data', collect);
-  t.teardown(/** Make sure no server process is left running. */ function stop() { child.kill('SIGKILL'); });
-  for (let i = 0; i < 100 && !output.includes('listening'); i++) await new Promise(function wait(r) { setTimeout(r, 50); });
-  t.regex(output, /listening on http:\/\/127\.0\.0\.1:/);
-  const response = await send(`http://127.0.0.1:${port}/games`, { responseType: 'json' });
+  const { port, child, getOutput } = await startServer(t);
+  t.regex(getOutput(), /listening on http:\/\/127\.0\.0\.1:/);
+  const response = await send(`http://127.0.0.1:${port}/games`, { responseType: 'json', retry: { limit: 2 } });
   t.is(response.statusCode, 200);
   t.is(response.body.success, true);
   const exited = once(child, 'exit');
   child.kill('SIGTERM');
-  const [code] = await exited;
-  t.is(code, 0);
-  t.regex(output, /GET \/games 200/);
+  const [code, signal] = await exited;
+  // On Windows SIGTERM cannot be handled: the process is terminated at once (code null), so a clean exit code is Linux/macOS only.
+  if (process.platform === 'win32') t.true(code === 0 || signal === 'SIGTERM' || code === null);
+  else t.is(code, 0);
+  t.regex(getOutput(), /GET \/games 200/);
 });
 
 /** An invalid PORT makes the process stop with an error instead of listening. */
