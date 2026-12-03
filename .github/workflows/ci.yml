@@ -31,3 +31,16 @@ jobs:
 
       - name: Run tests with coverage
         run: npm run coverage
+
+  # Continuous Deployment: runs only on main and only after the ci job passed.
+  # Render Auto-Deploy is off, so this is the only way a new version goes live.
+  cd:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: ci
+    steps:
+      - name: Deploy to Render
+        uses: johnbeynon/render-deploy-action@v0.0.8
+        with:
+          service-id: ${{ secrets.RENDER_SERVICE_ID }}
+          api-key: ${{ secrets.RENDER_API_KEY }}
