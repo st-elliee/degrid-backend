@@ -4,6 +4,17 @@ Backend REST API με Node.js, Express και ES modules, σύμφωνα με τ
 OpenAPI **1.1.0, 26 λειτουργίες**. Όλα τα δεδομένα παραμένουν στη μνήμη.
 Δεν απαιτούνται βάση δεδομένων, λογαριασμοί, κλειδιά API ή συνδρομή.
 
+## Deployed εκδοχή
+
+| | URL |
+|---|---|
+| Backend (Render Web Service) | https://degrid-backend-z6om.onrender.com |
+| Swagger | https://degrid-backend-z6om.onrender.com/api-docs/ |
+| Frontend (Render Static Site) | https://degrid-frontend-4kek.onrender.com |
+
+Το backend τρέχει σε free plan του Render και κοιμάται μετά από αδράνεια. Το πρώτο αίτημα μπορεί να αργήσει περίπου
+50 δευτερόλεπτα.
+
 ## 1. Τι περιλαμβάνει το αποθετήριο
 
 - `app.js`, `server.js`: δημιουργία εφαρμογής και εκκίνηση server.
@@ -207,6 +218,18 @@ npm run coverage
 **% Lines (All files)** πέσει κάτω από 80%. Η τρέχουσα κάλυψη είναι περίπου 99%. Η αναφορά HTML δημιουργείται στον
 φάκελο `coverage/` (δεν ανεβαίνει στο GitHub).
 Η αναλυτική κάλυψη και τα αποτελέσματα βρίσκονται στο `TEST-RESULTS.md`.
+
+### CI/CD και deployment
+
+Το workflow `.github/workflows/ci.yml` (GitHub Actions) τρέχει σε push στο `main`, σε κάθε pull request και χειροκίνητα.
+
+- **`ci`**: `npm ci`, `check:spec`, `check:code` και `npm run coverage` (AVA με c8, απαιτεί ≥ 80% στο % Lines – All files).
+- **`cd`**: τρέχει μόνο στο `main` και μόνο αφού πέρασε το `ci`. Ενεργοποιεί το deploy στο Render.
+  Το Auto-Deploy του Render είναι κλειστό, άρα νέα έκδοση ανεβαίνει μόνο από εδώ.
+
+Secrets του repo (Settings → Secrets and variables → Actions): `RENDER_SERVICE_ID` και `RENDER_API_KEY`.
+
+Μεταβλητές περιβάλλοντος του Render Web Service: `HOST=0.0.0.0` και αριθμητικές τιμές για τα `TURN_SECONDS`, `INACTIVITY_SECONDS`, `QUEUE_SECONDS`, `CHALLENGE_SECONDS`. Το `PORT` το ορίζει το Render.
 
 ## 9. Σημεία που χρειάζεται να γνωρίζει η ομάδα
 
