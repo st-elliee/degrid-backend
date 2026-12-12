@@ -8,12 +8,12 @@ OpenAPI **1.1.0, 26 λειτουργίες**. Όλα τα δεδομένα πα�
 
 | | URL |
 |---|---|
-| Backend (Render Web Service) | https://degrid-backend-z6om.onrender.com |
+| Backend API (Render Web Service) | https://degrid-backend-z6om.onrender.com/games |
 | Swagger | https://degrid-backend-z6om.onrender.com/api-docs/ |
 | Frontend (Render Static Site) | https://degrid-frontend-4kek.onrender.com |
 
 Το backend τρέχει σε free plan του Render και κοιμάται μετά από αδράνεια. Το πρώτο αίτημα μπορεί να αργήσει περίπου
-50 δευτερόλεπτα.
+50 δευτερόλεπτα. Η ρίζα του backend (`/`) δεν έχει route και επιστρέφει 404. Δοκίμασε το `/games` ή το Swagger.
 
 ## 1. Τι περιλαμβάνει το αποθετήριο
 
