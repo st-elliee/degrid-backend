@@ -189,6 +189,27 @@ export class GameService {
     return { data: games };
   }
 
+  /** Return one game using the same public representation as the list. */
+  getGame({ params }) { return { data: this.gameView(this.game(params.gameId)) }; }
+
+  /** Replace the editable settings without changing the state of play. */
+  updateGame({ params, body }) {
+    const game = this.game(params.gameId);
+    ensure(body.language.trim().length > 0, 'language cannot be empty.');
+    ensure(body.maxPlayers >= MIN_PLAYERS && body.maxPlayers <= MAX_PLAYERS, 'maxPlayers must be 4..36.');
+    ensure(body.maxPlayers >= game.playerIds.length, 'maxPlayers cannot be below the current player count.');
+    game.language = body.language;
+    game.maxPlayers = body.maxPlayers;
+    return { data: this.gameView(game) };
+  }
+
+  /** Delete the game and its private state, releasing its players for other games. */
+  deleteGame({ params }) {
+    const game = this.game(params.gameId);
+    this.state.games.delete(game.gameId);
+    return { data: null, message: 'Game deleted.' };
+  }
+
   /** Validate all creation input before committing players and game state atomically. */
   createGame({ body }) {
     const maxPlayers = body.maxPlayers ?? MAX_PLAYERS;
