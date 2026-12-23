@@ -1,5 +1,7 @@
 # Implementation record
 
+> References to 26 operations reflect the earlier API. The current [API scope](docs/SCOPE.md) includes 29 operations.
+
 Sources: original OpenAPI 1.1.0 (26 operations), four supplied stories,
 27 requirements, activity diagrams, and request/challenge mockups M-7/M-12.
 The three JSON files in docs/ are byte-for-byte copies of supplied files.
