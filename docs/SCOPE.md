@@ -12,7 +12,7 @@
 
 ## Backend
 
-- Υλοποιούνται **και τα 26 operations** του `swagger.json` (23 από τη ΜΛ1 και 3 νέα), με hardcoded mock data.
+- Υλοποιούνται **και τα 29 operations** του `swagger.json` (23 από τη ΜΛ1 και 6 νέα), με hardcoded mock data.
 - Οντότητες: **Player, Game, Cell (Grid), Challenge**. Η ουρά (Queue) και η σειρά (Turn) λειτουργούν ως πρόσθετα resources.
 - Το grid είναι **16×16** (256 cells), όπως στα mockups.
 - Μορφή απαντήσεων: `{success, data, error, message}`.
@@ -21,6 +21,9 @@
 
 **Νέα endpoints**
 - `GET /games`: λίστα games.
+- `GET /games/{gameId}`: ανάκτηση παιχνιδιού με βάση το ID.
+- `PUT /games/{gameId}`: αντικατάσταση των επεξεργάσιμων ρυθμίσεων του παιχνιδιού.
+- `DELETE /games/{gameId}`: διαγραφή παιχνιδιού με βάση το ID.
 - `GET /queue/players`: παίκτες και μετρητής ουράς (π.χ. 4/36).
 - `GET /games/{gameId}/players`: λίστα παικτών και cells, για το Leaderboard.
 

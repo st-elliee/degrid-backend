@@ -13,6 +13,5 @@ for (const [path, methods] of Object.entries(spec.paths)) {
 const actual = [];
 for (const [method, path] of routeDefinitions) actual.push(`${method} ${path}`);
 assert.equal(new Set(actual).size, actual.length);
-assert.equal(expected.length, 26);
 assert.deepEqual(actual.sort(), expected.sort());
-console.log('Valid OpenAPI 1.1.0; 26/26 operations mounted exactly; no duplicate routes.');
+console.log(`Valid OpenAPI ${spec.info.version}; ${actual.length}/${expected.length} operations mounted exactly; no duplicate routes.`);

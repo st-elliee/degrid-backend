@@ -1,4 +1,4 @@
-# Αναφορά API — 26 λειτουργίες
+# Αναφορά API — 29 λειτουργίες
 
 Βάση: `http://127.0.0.1:3000`. Πλήρης πρωτογενής προδιαγραφή: `docs/swagger.json`.
 Διαδραστική εκτέλεση: `/api-docs/`. Κάθε επιτυχής απόκριση έχει
@@ -37,6 +37,9 @@
 | 24 | GET `/games/{gameId}/turn` | — | 200: Turn |
 | 25 | POST `/games/{gameId}/turn-order` | — | 200: Turn |
 | 26 | PUT `/games/{gameId}/turn-order` | `{"turnOrder":[4,3,2,1]}` | 200: Turn |
+| 27 | GET `/games/{gameId}` | — | 200: Game |
+| 28 | PUT `/games/{gameId}` | `{"language":"el","maxPlayers":8}` | 200: Game |
+| 29 | DELETE `/games/{gameId}` | — | 200: null |
 
 ## Δημόσια σχήματα
 

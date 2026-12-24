@@ -16,6 +16,9 @@ export function validateSchema(value, definition, label = 'body') {
   }
   if (schema.type === 'object') {
     ensure(value !== null && typeof value === 'object' && !Array.isArray(value), `${label} must be an object.`);
+    if (schema.additionalProperties === false) {
+      for (const key of Object.keys(value)) ensure(Object.hasOwn(schema.properties ?? {}, key), `${label}.${key} is not supported.`);
+    }
     for (const key of schema.required ?? []) ensure(value[key] !== undefined, `${label}.${key} is required.`);
     for (const [key, child] of Object.entries(schema.properties ?? {})) {
       if (value[key] !== undefined) validateSchema(value[key], child, `${label}.${key}`);
